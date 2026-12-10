@@ -23,13 +23,17 @@ local function getProfile(player: Player): { [string]: any }?
 	return profiles[player.UserId]
 end
 
+local loadErrors: { [number]: boolean } = {}
+
 local function loadOrCreateProfile(player: Player)
-	local className = player:GetAttribute("Class") -- optional; default nil
-	local loaded = PlayerDataService.LoadProfile(player.UserId, function()
-		return GameConfig.DefaultProfile(nil)
-	end)
+	local loaded, status = PlayerDataService.LoadProfile(player.UserId)
+	if status == "error" then
+		loadErrors[player.UserId] = true
+		warn("[Main] Load failed for", player.Name, "- profile disabled")
+		return
+	end
 	local profile
-	if loaded then
+	if status == "ok" and loaded then
 		profile = loaded
 	else
 		profile = GameConfig.DefaultProfile(nil)
@@ -39,6 +43,10 @@ local function loadOrCreateProfile(player: Player)
 		for _, attr in ipairs(GameConfig.Attributes) do
 			profile.Attributes[attr] = 0
 		end
+	end
+	-- Coherence: ensure points non-negative
+	if type(profile.AttributePoints) ~= "number" or profile.AttributePoints < 0 then
+		profile.AttributePoints = 0
 	end
 	profiles[player.UserId] = profile
 	PlayerDataService.SetCached(player.UserId, profile)
@@ -68,9 +76,31 @@ GetPlayerDataRemote.OnServerInvoke = function(requestingPlayer: Player)
 	return copy
 end
 
+local SelectClassRemote = remotes.SelectClass :: RemoteEvent
+
+SelectClassRemote.OnServerEvent:Connect(function(player: Player, className: any)
+	local profile = profiles[player.UserId]
+	if not profile or loadErrors[player.UserId] then
+		return
+	end
+	if type(className) ~= "string" then
+		return
+	end
+	local ok, reason = StatService.SelectClass(profile, className)
+	if not ok then
+		warn("[Main] SelectClass rejected for", player.Name, reason)
+		return
+	end
+	PlayerDataService.SetCached(player.UserId, profile)
+	local statsChanged = remotes.StatsChanged
+	if statsChanged then
+		statsChanged:FireClient(player, profile.Attributes, profile.AttributePoints)
+	end
+end)
+
 AllocateStatRemote.OnServerEvent:Connect(function(player: Player, attributeName: any)
 	local profile = profiles[player.UserId]
-	if not profile then
+	if not profile or loadErrors[player.UserId] then
 		return
 	end
 	-- Server-side validation only.
@@ -92,10 +122,11 @@ end)
 
 Players.PlayerRemoving:Connect(function(player)
 	local profile = profiles[player.UserId]
-	if profile then
+	if profile and not loadErrors[player.UserId] then
 		PlayerDataService.SaveProfile(player.UserId, profile)
 	end
 	profiles[player.UserId] = nil
+	loadErrors[player.UserId] = nil
 	PlayerDataService.ClearCache(player.UserId)
 end)
 
@@ -111,6 +142,9 @@ end, 120)
 -- BindToClose
 game:BindToClose(function()
 	for userId, profile in pairs(profiles) do
+		if loadErrors[userId] then
+			continue
+		end
 		PlayerDataService.SaveProfile(userId, profile)
 	end
 end)

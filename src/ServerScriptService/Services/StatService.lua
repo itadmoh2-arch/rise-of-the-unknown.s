@@ -8,6 +8,8 @@ local StatService = {}
 
 local GameConfig = require(game.ReplicatedStorage.Shared.GameConfig)
 
+local GameConfig = require(game.ReplicatedStorage.Shared.GameConfig)
+
 function StatService.ValidateAllocate(profile: { [string]: any }, attributeName: string): (boolean, string?)
 	if type(profile) ~= "table" then
 		return false, "invalid_profile"
@@ -76,4 +78,26 @@ function StatService.AddXP(profile: { [string]: any }, xpAmount: number): number
 	return leveled
 end
 
-return StatService
+function StatService.SelectClass(profile: { [string]: any }, className: string): (boolean, string?)
+	if type(profile) ~= "table" then
+		return false, "invalid_profile"
+	end
+	if profile.Class ~= nil then
+		return false, "class_already_set"
+	end
+	if not GameConfig.IsValidClass(className) then
+		return false, "invalid_class"
+	end
+	profile.Class = className
+	local stats = GameConfig.StartingStats[className]
+	local attrs = {}
+	for _, attr in ipairs(GameConfig.Attributes) do
+		attrs[attr] = (stats and stats[attr]) or 0
+	end
+	profile.Attributes = attrs
+	profile.Level = GameConfig.StartingLevel
+	profile.XP = 0
+	profile.AttributePoints = 0
+	profile.UpdatedAt = os.time()
+	return true, nil
+end

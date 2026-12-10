@@ -22,24 +22,24 @@ local function deepCopy(t: { [string]: any }): { [string]: any }
 	return out
 end
 
-function PlayerDataService.LoadProfile(userId: number, defaultFactory: (string?) -> { [string]: any }): { [string]: any }?
+function PlayerDataService.LoadProfile(userId: number): ({ [string]: any }?, string)
 	local key = "Player_" .. tostring(userId)
 	local ok, data = pcall(function()
 		return store:GetAsync(key)
 	end)
 	if not ok then
 		warn("[PlayerDataService] GetAsync failed for", userId, data)
-		return nil
+		return nil, "error"
 	end
 	if data == nil then
-		return nil
+		return nil, "not_found"
 	end
 	if type(data) ~= "table" then
 		warn("[PlayerDataService] Corrupt data for", userId)
-		return nil
+		return nil, "error"
 	end
 	cache[userId] = data
-	return deepCopy(data)
+	return deepCopy(data), "ok"
 end
 
 function PlayerDataService.SaveProfile(userId: number, profile: { [string]: any }): boolean
@@ -49,10 +49,12 @@ function PlayerDataService.SaveProfile(userId: number, profile: { [string]: any 
 	profile.UpdatedAt = os.time()
 	local key = "Player_" .. tostring(userId)
 	local ok, err = pcall(function()
-		store:SetAsync(key, profile)
+		store:UpdateAsync(key, function(_old)
+			return profile
+		end)
 	end)
 	if not ok then
-		warn("[PlayerDataService] SetAsync failed for", userId, err)
+		warn("[PlayerDataService] UpdateAsync failed for", userId, err)
 		return false
 	end
 	cache[userId] = deepCopy(profile)

@@ -41,6 +41,7 @@ GameConfig.StartingStats = {
 GameConfig.DataStoreName = "RiseOfTheUnknown_PlayerData_v1"
 
 GameConfig.Remotes = {
+	SelectClass = "SelectClass",
 	AllocateStat = "AllocateStat",
 	GetPlayerData = "GetPlayerData",
 	CurrencyChanged = "CurrencyChanged",
