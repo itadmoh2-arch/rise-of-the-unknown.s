@@ -2,11 +2,7 @@
 -- StatService.lua
 -- Server-side attribute allocation with validation.
 
-local Players = game:GetService("Players")
-
 local StatService = {}
-
-local GameConfig = require(game.ReplicatedStorage.Shared.GameConfig)
 
 local GameConfig = require(game.ReplicatedStorage.Shared.GameConfig)
 
@@ -101,3 +97,5 @@ function StatService.SelectClass(profile: { [string]: any }, className: string):
 	profile.UpdatedAt = os.time()
 	return true, nil
 end
+
+return StatService
