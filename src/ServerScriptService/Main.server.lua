@@ -9,7 +9,7 @@ local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local PlayerDataService = require(script.Parent.Services.PlayerDataService)
 local StatService = require(script.Parent.Services.StatService)
-local CombatService = require(script.Parent.Services.CombatService)
+local MonsterService = require(script.Parent.Services.MonsterService)
 
 local _, remotes = Remotes.Init(GameConfig.Remotes)
 
@@ -238,16 +238,67 @@ AllocateStatRemote.OnServerEvent:Connect(function(player: Player, attributeName:
 	end
 end)
 
-AttackRemote.OnServerEvent:Connect(function(player: Player, targetName: any)
-	-- Placeholder: validate only; real target handling in future phases.
-	if type(targetName) ~= "string" then
+AttackRemote.OnServerEvent:Connect(function(player: Player, target: any)
+	local profile = profiles[player.UserId]
+	if not profile or loadErrors[player.UserId] then
 		return
+	end
+	if typeof(target) ~= "Instance" or not target:IsA("Model") then
+		return
+	end
+	local data = MonsterService.Get(target)
+	if not data or data.Dead then
+		return
+	end
+	-- cooldown check
+	local now = tick()
+	if not profile.LastAttack or now - profile.LastAttack < 0.8 then
+		return
+	end
+	profile.LastAttack = now
+	local dmg = CombatService.PhysicalDamage(profile, { Attributes = { Vitality = 0 } })
+	local killed = false
+	-- check health before
+	local humanoid = target:FindFirstChildOfClass("Humanoid")
+	local wasAlive = humanoid and humanoid.Health > 0
+	MonsterService.Damage(target, dmg, player)
+	if humanoid and humanoid.Health <= 0 and wasAlive then
+		killed = true
+	end
+	if killed then
+		-- grant rewards
+		StatService.AddXP(profile, data.RewardXP or 0)
+		CurrencyService.AddGold(profile, data.RewardGold or 0)
+		PlayerDataService.SetCached(player.UserId, profile)
+		PlayerDataService.SaveProfile(player.UserId, profile)
+		local statsChanged = remotes.StatsChanged
+		if statsChanged then
+			statsChanged:FireClient(player, profile.Attributes, profile.AttributePoints)
+		end
 	end
 end)
 
-UseSkillRemote.OnServerEvent:Connect(function(player: Player, skillName: any)
+UseSkillRemote.OnServerEvent:Connect(function(player: Player, skillName: any, target: any)
+	local profile = profiles[player.UserId]
+	if not profile or loadErrors[player.UserId] then
+		return
+	end
 	if type(skillName) ~= "string" then
 		return
+	end
+	-- cooldown placeholder
+	local now = tick()
+	if not profile.LastSkill or now - profile.LastSkill < 2 then
+		return
+	end
+	profile.LastSkill = now
+	-- apply damage if target monster
+	if typeof(target) == "Instance" and target:IsA("Model") then
+		local data = MonsterService.Get(target)
+		if data and not data.Dead then
+			local dmg = CombatService.MagicalDamage(profile, { Attributes = { Spirit = 0 } }, 10)
+			MonsterService.Damage(target, dmg, player)
+		end
 	end
 end)
 
@@ -292,4 +343,7 @@ game:BindToClose(function()
 	end
 end)
 
-print("[Main] RISE OF THE UNKNOWN foundations loaded.")
+-- Spawn starter monsters
+MonsterService.Spawn("Goblin", 1, Vector3.new(20, 5, 20))
+MonsterService.Spawn("Wolf", 2, Vector3.new(-20, 5, 10))
+MonsterService.StartAI()
