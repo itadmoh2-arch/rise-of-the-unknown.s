@@ -19,7 +19,25 @@ local GetPlayerDataRemote = remotes.GetPlayerData :: RemoteFunction
 -- Server-side profile cache keyed by UserId.
 local profiles: { [number]: { [string]: any } } = {}
 
-local function getProfile(player: Player): { [string]: any }?
+local function grantStartingWeapon(player: Player, className: string)
+	local weaponName = "Sword"
+	local size = Vector3.new(1, 1, 4)
+	if className == "Archer" then
+		weaponName = "Bow"
+		size = Vector3.new(1, 1, 3)
+	elseif className == "Mage" then
+		weaponName = "MagicStaff"
+		size = Vector3.new(1, 1, 4)
+	end
+	local tool = Instance.new("Tool")
+	tool.Name = weaponName
+	tool.RequiresHandle = true
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.Size = size
+	handle.Parent = tool
+	tool.Parent = player.Backpack
+end
 	return profiles[player.UserId]
 end
 
@@ -92,7 +110,8 @@ SelectClassRemote.OnServerEvent:Connect(function(player: Player, className: any)
 		return
 	end
 	PlayerDataService.SetCached(player.UserId, profile)
-	local statsChanged = remotes.StatsChanged
+\t\tgrantStartingWeapon(player, className)
+\t\tlocal statsChanged = remotes.StatsChanged
 	if statsChanged then
 		statsChanged:FireClient(player, profile.Attributes, profile.AttributePoints)
 	end
