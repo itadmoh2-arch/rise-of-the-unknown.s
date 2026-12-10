@@ -1,5 +1,4 @@
 
-
 name: Publish RISE OF THE UNKNOWN
 
 on:
@@ -13,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download project
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Install Rojo
@@ -23,48 +22,27 @@ jobs:
           unzip -q rojo.zip -d rojo-bin
           chmod +x rojo-bin/rojo
 
-      - name: Check project structure
-        run: |
-          jq -e '.tree.Workspace != null' default.project.json
-          test -d src/Workspace
-
       - name: Build Roblox place
         run: |
           ./rojo-bin/rojo build default.project.json -o build.rbxlx
           test -s build.rbxlx
 
-      - name: Publish to Roblox
+      - name: Publish place to Roblox
         env:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
         run: |
           set -euo pipefail
 
           curl --fail-with-body --silent --show-error \
-            --request PATCH \
-            --url "https://apis.roblox.com/assets/v1/assets/128421580906173" \
+            --location \
+            --request POST \
+            --url "https://apis.roblox.com/universes/v1/9405442780/places/128421580906173/versions?versionType=Published" \
             --header "x-api-key: ${ROBLOX_API_KEY}" \
-            --form-string 'request={"assetId":128421580906173,"assetType":"Place","published":true}' \
-            --form "fileContent=@build.rbxlx;type=application/xml" \
-            --output operation.json
+            --header "Content-Type: application/xml" \
+            --data-binary @build.rbxlx \
+            --output result.json
 
-          OPERATION=$(jq -r '.path // empty' operation.json)
-          test -n "$OPERATION"
-
-          for i in $(seq 1 60); do
-            curl --fail-with-body --silent --show-error \
-              --url "https://apis.roblox.com/assets/v1/${OPERATION}" \
-              --header "x-api-key: ${ROBLOX_API_KEY}" \
-              --output status.json
-
-            if [ "$(jq -r '.done // false' status.json)" = "true" ]; then
-              jq -e '.response.isPublished == true' status.json
-              echo "Publication Roblox réussie."
-              exit 0
-            fi
-
-            sleep 5
-          done
-
-          echo "Délai dépassé : publication non confirmée."
-          exit 1
+          echo "Publication Roblox terminée :"
+          cat result.json
+          jq -e '.versionNumber' result.json
           
