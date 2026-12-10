@@ -8,7 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local player = Players.LocalPlayer
 
 local remotesFolder = ReplicatedStorage:WaitForChild("Remotes")
-local SelectClass = remotesFolder:WaitForChild("SelectClass") :: RemoteEvent
+local SelectClass = remotesFolder:WaitForChild("SelectClass") :: RemoteFunction
 local GetPlayerData = remotesFolder:WaitForChild("GetPlayerData") :: RemoteFunction
 local StatsChanged = remotesFolder:WaitForChild("StatsChanged") :: RemoteEvent
 

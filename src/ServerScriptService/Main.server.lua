@@ -31,33 +31,36 @@ local function grantStartingWeapon(player: Player, className: string)
 		weaponName = "MagicStaff"
 		size = Vector3.new(1, 1, 4)
 	end
-	-- Avoid duplicate grants in Backpack and StarterGear
-	for _, container in ipairs({player.Backpack, player:FindFirstChild("StarterGear")}) do
-		if container then
-			for _, child in ipairs(container:GetChildren()) do
-				if child:IsA("Tool") and child.Name == weaponName then
-					return
-				end
+
+	local function ensureIn(container: Instance?)
+		if not container then return end
+		local exists = false
+		for _, child in ipairs(container:GetChildren()) do
+			if child:IsA("Tool") and child.Name == weaponName then
+				exists = true
+				break
 			end
 		end
+		if not exists then
+			local tool = Instance.new("Tool")
+			tool.Name = weaponName
+			tool.RequiresHandle = true
+			local handle = Instance.new("Part")
+			handle.Name = "Handle"
+			handle.Size = size
+			handle.Parent = tool
+			tool.Parent = container
+		end
 	end
-	local tool = Instance.new("Tool")
-	tool.Name = weaponName
-	tool.RequiresHandle = true
-	local handle = Instance.new("Part")
-	handle.Name = "Handle"
-	handle.Size = size
-	handle.Parent = tool
-	-- Persist across respawn
+
+	ensureIn(player.Backpack)
 	local starterGear = player:FindFirstChild("StarterGear")
 	if not starterGear then
 		starterGear = Instance.new("Folder")
 		starterGear.Name = "StarterGear"
 		starterGear.Parent = player
 	end
-	local toolCopy = tool:Clone()
-	toolCopy.Parent = starterGear
-	tool.Parent = player.Backpack
+	ensureIn(starterGear)
 end
 
 local function loadOrCreateProfile(player: Player)
@@ -94,20 +97,32 @@ SelectClassRemote.OnServerInvoke = function(player: Player, className: any): (bo
 	if type(className) ~= "string" then
 		return false, "invalid_class"
 	end
-	local ok, reason = StatService.SelectClass(profile, className)
+	-- Transactional: work on a copy
+	local copy = {}
+	for k, v in pairs(profile) do
+		if type(v) == "table" then
+			local t = {}
+			for kk, vv in pairs(v) do t[kk] = vv end
+			copy[k] = t
+		else
+			copy[k] = v
+		end
+	end
+	local ok, reason = StatService.SelectClass(copy, className)
 	if not ok then
-		warn("[Main] SelectClass rejected for", player.Name, reason)
 		return false, reason or "select_failed"
 	end
-	grantStartingWeapon(player, className)
-	PlayerDataService.SetCached(player.UserId, profile)
-	local saved = PlayerDataService.SaveProfile(player.UserId, profile)
+	local saved = PlayerDataService.SaveProfile(player.UserId, copy)
 	if not saved then
 		return false, "save_failed"
 	end
+	-- Success: replace in-memory profile
+	profiles[player.UserId] = copy
+	PlayerDataService.SetCached(player.UserId, copy)
+	grantStartingWeapon(player, className)
 	local statsChanged = remotes.StatsChanged
 	if statsChanged then
-		statsChanged:FireClient(player, profile.Attributes, profile.AttributePoints)
+		statsChanged:FireClient(player, copy.Attributes, copy.AttributePoints)
 	end
 	return true, nil
 end
