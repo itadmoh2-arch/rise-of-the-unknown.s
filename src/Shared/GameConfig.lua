@@ -41,6 +41,7 @@ GameConfig.StartingStats = {
 GameConfig.DataStoreName = "RiseOfTheUnknown_PlayerData_v1"
 
 GameConfig.Remotes = {
+	SelectRace = "SelectRace",
 	SelectClass = "SelectClass",
 	AllocateStat = "AllocateStat",
 	GetPlayerData = "GetPlayerData",
@@ -48,7 +49,25 @@ GameConfig.Remotes = {
 	StatsChanged = "StatsChanged",
 }
 
-GameConfig.DefaultProfile = function(className: string?): { [string]: any }
+GameConfig.Races = { "Human", "Elf", "Dwarf", "Demon", "Beastman", "Celestial" }
+
+GameConfig.RaceBonuses = {
+	Human = { Strength = 1, Agility = 1, Intelligence = 1, Vitality = 1, Spirit = 1 },
+	Elf = { Strength = 0, Agility = 2, Intelligence = 1, Vitality = 0, Spirit = 2 },
+	Dwarf = { Strength = 2, Agility = 0, Intelligence = 0, Vitality = 2, Spirit = 1 },
+	Demon = { Strength = 2, Agility = 1, Intelligence = 1, Vitality = 0, Spirit = 2 },
+	Beastman = { Strength = 1, Agility = 2, Intelligence = 0, Vitality = 1, Spirit = 0 },
+	Celestial = { Strength = 0, Agility = 0, Intelligence = 2, Vitality = 1, Spirit = 3 },
+}
+
+function GameConfig.IsValidRace(race: any): boolean
+	for _, r in ipairs(GameConfig.Races) do
+		if r == race then
+			return true
+		end
+	end
+	return false
+end
 	local profile = {
 		Version = 1,
 		Class = className,

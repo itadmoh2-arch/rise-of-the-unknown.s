@@ -74,7 +74,20 @@ function StatService.AddXP(profile: { [string]: any }, xpAmount: number): number
 	return leveled
 end
 
-function StatService.SelectClass(profile: { [string]: any }, className: string): (boolean, string?)
+function StatService.SelectRace(profile: { [string]: any }, raceName: string): (boolean, string?)
+	if type(profile) ~= "table" then
+		return false, "invalid_profile"
+	end
+	if profile.Race ~= nil then
+		return false, "race_already_set"
+	end
+	if not GameConfig.IsValidRace(raceName) then
+		return false, "invalid_race"
+	end
+	profile.Race = raceName
+	profile.UpdatedAt = os.time()
+	return true, nil
+end
 	if type(profile) ~= "table" then
 		return false, "invalid_profile"
 	end
@@ -89,6 +102,13 @@ function StatService.SelectClass(profile: { [string]: any }, className: string):
 	local attrs = {}
 	for _, attr in ipairs(GameConfig.Attributes) do
 		attrs[attr] = (stats and stats[attr]) or 0
+	end
+	-- Apply race bonuses
+	local race = profile.Race
+	if race and GameConfig.RaceBonuses[race] then
+		for attr, bonus in pairs(GameConfig.RaceBonuses[race]) do
+			attrs[attr] = (attrs[attr] or 0) + bonus
+		end
 	end
 	profile.Attributes = attrs
 	profile.Level = GameConfig.StartingLevel

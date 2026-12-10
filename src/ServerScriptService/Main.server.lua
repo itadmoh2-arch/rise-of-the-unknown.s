@@ -15,6 +15,7 @@ local _, remotes = Remotes.Init(GameConfig.Remotes)
 
 local AllocateStatRemote = remotes.AllocateStat :: RemoteEvent
 local GetPlayerDataRemote = remotes.GetPlayerData :: RemoteFunction
+local SelectRaceRemote = remotes.SelectRace :: RemoteFunction
 local SelectClassRemote = remotes.SelectClass :: RemoteFunction
 
 -- Server-side profile cache keyed by UserId.
@@ -87,6 +88,37 @@ local function loadOrCreateProfile(player: Player)
 	end
 	profiles[player.UserId] = profile
 	PlayerDataService.SetCached(player.UserId, profile)
+end
+
+SelectRaceRemote.OnServerInvoke = function(player: Player, raceName: any): (boolean, string?)
+	local profile = profiles[player.UserId]
+	if not profile or loadErrors[player.UserId] then
+		return false, "profile_unavailable"
+	end
+	if type(raceName) ~= "string" then
+		return false, "invalid_race"
+	end
+	local copy = {}
+	for k, v in pairs(profile) do
+		if type(v) == "table" then
+			local t = {}
+			for kk, vv in pairs(v) do t[kk] = vv end
+			copy[k] = t
+		else
+			copy[k] = v
+		end
+	end
+	local ok, reason = StatService.SelectRace(copy, raceName)
+	if not ok then
+		return false, reason or "select_failed"
+	end
+	local saved = PlayerDataService.SaveProfile(player.UserId, copy)
+	if not saved then
+		return false, "save_failed"
+	end
+	profiles[player.UserId] = copy
+	PlayerDataService.SetCached(player.UserId, copy)
+	return true, nil
 end
 
 SelectClassRemote.OnServerInvoke = function(player: Player, className: any): (boolean, string?)
@@ -167,6 +199,16 @@ end)
 
 Players.PlayerAdded:Connect(function(player)
 	loadOrCreateProfile(player)
+	local profile = profiles[player.UserId]
+	if profile and profile.Class then
+		grantStartingWeapon(player, profile.Class)
+	end
+	player.CharacterAdded:Connect(function()
+		local p = profiles[player.UserId]
+		if p and p.Class then
+			grantStartingWeapon(player, p.Class)
+		end
+	end)
 end)
 
 Players.PlayerRemoving:Connect(function(player)

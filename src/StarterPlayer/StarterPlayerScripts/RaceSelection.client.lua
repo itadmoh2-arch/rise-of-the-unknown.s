@@ -1,0 +1,88 @@
+--!strict
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local player = Players.LocalPlayer
+local remotesFolder = ReplicatedStorage:WaitForChild("Remotes")
+local SelectRace = remotesFolder:WaitForChild("SelectRace") :: RemoteFunction
+local GetPlayerData = remotesFolder:WaitForChild("GetPlayerData") :: RemoteFunction
+
+local RACES = { "Human", "Elf", "Dwarf", "Demon", "Beastman", "Celestial" }
+local selected: string? = nil
+local gui: ScreenGui? = nil
+
+local function createUI()
+	local screenGui = Instance.new("ScreenGui")
+	screenGui.Name = "RaceSelectionGui"
+	screenGui.ResetOnSpawn = false
+	screenGui.Parent = player:WaitForChild("PlayerGui")
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.new(0.9, 0, 0.85, 0)
+	frame.Position = UDim2.new(0.05, 0, 0.075, 0)
+	frame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+	frame.Parent = screenGui
+	local title = Instance.new("TextLabel")
+	title.Size = UDim2.new(1, 0, 0, 40)
+	title.Text = "Choisissez votre race"
+	title.TextColor3 = Color3.fromRGB(255,255,255)
+	title.Font = Enum.Font.GothamBold
+	title.TextSize = 20
+	title.BackgroundTransparency = 1
+	title.Parent = frame
+	local container = Instance.new("Frame")
+	container.Size = UDim2.new(1, -20, 1, -100)
+	container.Position = UDim2.new(0, 10, 0, 50)
+	container.BackgroundTransparency = 1
+	container.Parent = frame
+	local buttons = {}
+	for i, race in ipairs(RACES) do
+		local btn = Instance.new("TextButton")
+		btn.Size = UDim2.new(1, 0, 0, 44)
+		btn.Position = UDim2.new(0, 0, 0, (i-1)*50)
+		btn.BackgroundColor3 = Color3.fromRGB(40,40,55)
+		btn.TextColor3 = Color3.fromRGB(255,255,255)
+		btn.Font = Enum.Font.Gotham
+		btn.TextSize = 16
+		btn.Text = race
+		btn.Parent = container
+		btn.MouseButton1Click:Connect(function()
+			selected = race
+			for _, b in ipairs(buttons) do b.BackgroundColor3 = Color3.fromRGB(40,40,55) end
+			btn.BackgroundColor3 = Color3.fromRGB(70,120,200)
+		end)
+		table.insert(buttons, btn)
+	end
+	local confirm = Instance.new("TextButton")
+	confirm.Size = UDim2.new(0, 200, 0, 44)
+	confirm.Position = UDim2.new(0.5, -100, 1, -50)
+	confirm.BackgroundColor3 = Color3.fromRGB(60, 180, 90)
+	confirm.TextColor3 = Color3.fromRGB(255,255,255)
+	confirm.Font = Enum.Font.GothamBold
+	confirm.TextSize = 18
+	confirm.Text = "Confirmer"
+	confirm.Parent = frame
+	confirm.MouseButton1Click:Connect(function()
+		if not selected then return end
+		local ok, res = pcall(function() return SelectRace:InvokeServer(selected) end)
+		if ok and res == true then
+			if gui then gui:Destroy() gui = nil end
+		end
+	end)
+	gui = screenGui
+end
+
+task.spawn(function()
+	local attempts = 0
+	while attempts < 50 do
+		local ok, data = pcall(function() return GetPlayerData:InvokeServer() end)
+		if ok and type(data) == "table" then
+			if data.Race ~= nil then
+				return
+			end
+			createUI()
+			return
+		end
+		attempts += 1
+		task.wait(0.2)
+	end
+end)

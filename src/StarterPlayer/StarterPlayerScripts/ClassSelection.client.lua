@@ -147,6 +147,9 @@ task.spawn(function()
 			return GetPlayerData:InvokeServer()
 		end)
 		if ok and type(data) == "table" then
+			if data.Race == nil then
+				return
+			end
 			if data.Class ~= nil then
 				return
 			end
