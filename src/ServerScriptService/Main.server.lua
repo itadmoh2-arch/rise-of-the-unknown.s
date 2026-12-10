@@ -29,6 +29,16 @@ local function grantStartingWeapon(player: Player, className: string)
 		weaponName = "MagicStaff"
 		size = Vector3.new(1, 1, 4)
 	end
+	-- Avoid duplicate grants
+	for _, container in ipairs({player.Backpack, player.Character}) do
+		if container then
+			for _, child in ipairs(container:GetChildren()) do
+				if child:IsA("Tool") and child.Name == weaponName then
+					return
+				end
+			end
+		end
+	end
 	local tool = Instance.new("Tool")
 	tool.Name = weaponName
 	tool.RequiresHandle = true
@@ -108,8 +118,9 @@ SelectClassRemote.OnServerEvent:Connect(function(player: Player, className: any)
 		return
 	end
 	PlayerDataService.SetCached(player.UserId, profile)
-\t\tgrantStartingWeapon(player, className)
-\t\tlocal statsChanged = remotes.StatsChanged
+		PlayerDataService.SaveProfile(player.UserId, profile)
+		grantStartingWeapon(player, className)
+		local statsChanged = remotes.StatsChanged
 	if statsChanged then
 		statsChanged:FireClient(player, profile.Attributes, profile.AttributePoints)
 	end
