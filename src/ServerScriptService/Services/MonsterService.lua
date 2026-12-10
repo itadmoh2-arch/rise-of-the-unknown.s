@@ -39,29 +39,28 @@ function MonsterService.Get(model: Model)
 	return MonsterService.Monsters[model]
 end
 
-function MonsterService.Damage(model: Model, amount: number, attacker: Player): boolean
+function MonsterService.Damage(model: Model, amount: number, attacker: Player): (boolean, boolean)
 	local data = MonsterService.Monsters[model]
-	if not data then
-		return false
+	if not data or data.Dead then
+		return false, false
 	end
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 then
-		return false
+		return false, false
 	end
 	humanoid.Health = math.max(0, humanoid.Health - amount)
-	if humanoid.Health <= 0 then
-		-- reward
-		local profile = nil
-		-- profile handled by Main via callback; here just mark dead
+	local killed = humanoid.Health <= 0
+	if killed then
 		data.Dead = true
 		task.delay(5, function()
 			if model and model.Parent then
 				model:Destroy()
 			end
+			MonsterService.Monsters[model] = nil
 			MonsterService.Spawn(data.Name, data.Level, data.SpawnPos)
 		end)
 	end
-	return true
+	return true, killed
 end
 
 function MonsterService.StartAI()

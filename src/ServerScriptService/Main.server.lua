@@ -9,6 +9,9 @@ local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local PlayerDataService = require(script.Parent.Services.PlayerDataService)
 local StatService = require(script.Parent.Services.StatService)
+local InventoryService = require(script.Parent.Services.InventoryService)
+local CombatService = require(script.Parent.Services.CombatService)
+local CurrencyService = require(script.Parent.Services.CurrencyService)
 local MonsterService = require(script.Parent.Services.MonsterService)
 
 local _, remotes = Remotes.Init(GameConfig.Remotes)
@@ -243,6 +246,12 @@ AttackRemote.OnServerEvent:Connect(function(player: Player, target: any)
 	if not profile or loadErrors[player.UserId] then
 		return
 	end
+	local character = player.Character
+	local hrp = character and character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not hrp or not humanoid or humanoid.Health <= 0 then
+		return
+	end
 	if typeof(target) ~= "Instance" or not target:IsA("Model") then
 		return
 	end
@@ -250,23 +259,22 @@ AttackRemote.OnServerEvent:Connect(function(player: Player, target: any)
 	if not data or data.Dead then
 		return
 	end
-	-- cooldown check
+	local targetRoot = target.PrimaryPart
+	if not targetRoot then
+		return
+	end
+	if (hrp.Position - targetRoot.Position).Magnitude > 12 then
+		return
+	end
+	-- cooldown
 	local now = tick()
-	if not profile.LastAttack or now - profile.LastAttack < 0.8 then
+	if profile.LastAttack and now - profile.LastAttack < 0.8 then
 		return
 	end
 	profile.LastAttack = now
 	local dmg = CombatService.PhysicalDamage(profile, { Attributes = { Vitality = 0 } })
-	local killed = false
-	-- check health before
-	local humanoid = target:FindFirstChildOfClass("Humanoid")
-	local wasAlive = humanoid and humanoid.Health > 0
-	MonsterService.Damage(target, dmg, player)
-	if humanoid and humanoid.Health <= 0 and wasAlive then
-		killed = true
-	end
+	local _, killed = MonsterService.Damage(target, dmg, player)
 	if killed then
-		-- grant rewards
 		StatService.AddXP(profile, data.RewardXP or 0)
 		CurrencyService.AddGold(profile, data.RewardGold or 0)
 		PlayerDataService.SetCached(player.UserId, profile)
@@ -286,18 +294,45 @@ UseSkillRemote.OnServerEvent:Connect(function(player: Player, skillName: any, ta
 	if type(skillName) ~= "string" then
 		return
 	end
-	-- cooldown placeholder
+	local class = profile.Class
+	if type(class) ~= "string" or not GameConfig.Skills[class] then
+		return
+	end
+	local allowed = false
+	for _, s in ipairs(GameConfig.Skills[class]) do
+		if s == skillName then
+			allowed = true
+			break
+		end
+	end
+	if not allowed then
+		return
+	end
 	local now = tick()
-	if not profile.LastSkill or now - profile.LastSkill < 2 then
+	if profile.LastSkill and now - profile.LastSkill < 2 then
 		return
 	end
 	profile.LastSkill = now
-	-- apply damage if target monster
+	-- mana check placeholder: require 10 mana (Spirit-based)
+	if (profile.Mana or 0) < 10 then
+		return
+	end
+	profile.Mana = (profile.Mana or 0) - 10
 	if typeof(target) == "Instance" and target:IsA("Model") then
 		local data = MonsterService.Get(target)
 		if data and not data.Dead then
-			local dmg = CombatService.MagicalDamage(profile, { Attributes = { Spirit = 0 } }, 10)
-			MonsterService.Damage(target, dmg, player)
+			local targetRoot = target.PrimaryPart
+			local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			if targetRoot and hrp and (hrp.Position - targetRoot.Position).Magnitude <= 12 then
+				local dmg = CombatService.MagicalDamage(profile, { Attributes = { Spirit = 0 } }, 10)
+				local _, killed = MonsterService.Damage(target, dmg, player)
+				if killed then
+					StatService.AddXP(profile, data.RewardXP or 0)
+					CurrencyService.AddGold(profile, data.RewardGold or 0)
+					PlayerDataService.SetCached(player.UserId, profile)
+					PlayerDataService.SaveProfile(player.UserId, profile)
+				end
+			end
 		end
 	end
 end)

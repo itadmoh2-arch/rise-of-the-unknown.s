@@ -55,7 +55,13 @@ GameConfig.Remotes = {
 	StatsChanged = "StatsChanged",
 }
 
-GameConfig.Races = { "Human", "Elf", "Dwarf", "Demon", "Beastman", "Celestial" }
+GameConfig.Skills = {
+	Warrior = { "PowerStrike" },
+	Mage = { "Fireball" },
+	Assassin = { "QuickStrike" },
+	Archer = { "PreciseShot" },
+	Paladin = { "HolyHeal" },
+}
 
 GameConfig.RaceBonuses = {
 	Human = { Strength = 1, Agility = 1, Intelligence = 1, Vitality = 1, Spirit = 1 },
@@ -84,6 +90,7 @@ function GameConfig.DefaultProfile(className: string?): { [string]: any }
 		Attributes = nil :: { [string]: number }?,
 		Gold = 0,
 		Gems = 0,
+		Mana = 50,
 		Inventory = {},
 		CreatedAt = os.time(),
 		UpdatedAt = os.time(),
