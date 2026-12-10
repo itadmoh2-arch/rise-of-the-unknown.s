@@ -15,7 +15,7 @@ local _, remotes = Remotes.Init(GameConfig.Remotes)
 
 local AllocateStatRemote = remotes.AllocateStat :: RemoteEvent
 local GetPlayerDataRemote = remotes.GetPlayerData :: RemoteFunction
-local SelectRaceRemote = remotes.SelectRace :: RemoteFunction
+local SelectClassRemote = remotes.SelectClass :: RemoteFunction
 local RespecRemote = remotes.Respec :: RemoteFunction
 
 -- Server-side profile cache keyed by UserId.

@@ -8,7 +8,8 @@ GameConfig.RespecGemCost = 500
 GameConfig.StartingLevel = 1
 GameConfig.AttributePointsPerLevel = 1
 
-GameConfig.Classes = { "Warrior", "Archer", "Mage" }
+GameConfig.MaxLevel = 100
+GameConfig.Classes = { "Warrior", "Archer", "Mage", "Assassin", "Paladin" }
 
 GameConfig.Attributes = { "Strength", "Agility", "Intelligence", "Vitality", "Spirit" }
 
@@ -36,6 +37,8 @@ GameConfig.StartingStats = {
 	Warrior = { Strength = 5, Agility = 2, Intelligence = 1, Vitality = 5, Spirit = 2 },
 	Archer = { Strength = 2, Agility = 5, Intelligence = 2, Vitality = 3, Spirit = 3 },
 	Mage = { Strength = 1, Agility = 2, Intelligence = 5, Vitality = 2, Spirit = 5 },
+	Assassin = { Strength = 2, Agility = 5, Intelligence = 1, Vitality = 2, Spirit = 2 },
+	Paladin = { Strength = 4, Agility = 1, Intelligence = 2, Vitality = 5, Spirit = 3 },
 }
 
 GameConfig.DataStoreName = "RiseOfTheUnknown_PlayerData_v1"
@@ -69,6 +72,7 @@ function GameConfig.IsValidRace(race: any): boolean
 	end
 	return false
 end
+function GameConfig.DefaultProfile(className: string?): { [string]: any }
 	local profile = {
 		Version = 1,
 		Class = className,
