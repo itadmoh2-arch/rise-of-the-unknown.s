@@ -1,7 +1,30 @@
+
 {
   "name": "rise-of-the-unknown",
   "tree": {
     "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "Baseplate": {
+        "$className": "Part",
+        "$properties": {
+          "Name": "Baseplate",
+          "Size": [512, 1, 512],
+          "Position": [0, -0.5, 0],
+          "Anchored": true
+        }
+      },
+      "SpawnLocation": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Name": "SpawnLocation",
+          "Size": [12, 1, 12],
+          "Position": [0, 1, 0],
+          "Anchored": true,
+          "Neutral": true
+        }
+      }
+    },
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "Shared": {
