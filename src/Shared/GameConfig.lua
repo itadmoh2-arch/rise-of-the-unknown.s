@@ -49,6 +49,8 @@ GameConfig.Remotes = {
 	Respec = "Respec",
 	AllocateStat = "AllocateStat",
 	GetPlayerData = "GetPlayerData",
+	Attack = "Attack",
+	UseSkill = "UseSkill",
 	CurrencyChanged = "CurrencyChanged",
 	StatsChanged = "StatsChanged",
 }

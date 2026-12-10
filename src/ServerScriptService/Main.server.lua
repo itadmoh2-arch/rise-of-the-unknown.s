@@ -9,7 +9,7 @@ local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local PlayerDataService = require(script.Parent.Services.PlayerDataService)
 local StatService = require(script.Parent.Services.StatService)
-local InventoryService = require(script.Parent.Services.InventoryService)
+local CombatService = require(script.Parent.Services.CombatService)
 
 local _, remotes = Remotes.Init(GameConfig.Remotes)
 
@@ -17,7 +17,8 @@ local AllocateStatRemote = remotes.AllocateStat :: RemoteEvent
 local GetPlayerDataRemote = remotes.GetPlayerData :: RemoteFunction
 local SelectRaceRemote = remotes.SelectRace :: RemoteFunction
 local SelectClassRemote = remotes.SelectClass :: RemoteFunction
-local RespecRemote = remotes.Respec :: RemoteFunction
+local AttackRemote = remotes.Attack :: RemoteEvent
+local UseSkillRemote = remotes.UseSkill :: RemoteEvent
 
 -- Server-side profile cache keyed by UserId.
 local profiles: { [number]: { [string]: any } } = {}
@@ -233,6 +234,19 @@ AllocateStatRemote.OnServerEvent:Connect(function(player: Player, attributeName:
 	local statsChanged = remotes.StatsChanged
 	if statsChanged then
 		statsChanged:FireClient(player, profile.Attributes, profile.AttributePoints)
+	end
+end)
+
+AttackRemote.OnServerEvent:Connect(function(player: Player, targetName: any)
+	-- Placeholder: validate only; real target handling in future phases.
+	if type(targetName) ~= "string" then
+		return
+	end
+end)
+
+UseSkillRemote.OnServerEvent:Connect(function(player: Player, skillName: any)
+	if type(skillName) ~= "string" then
+		return
 	end
 end)
 
