@@ -1,24 +1,70 @@
 
-name: Test Roblox Connection
+
+name: Publish RISE OF THE UNKNOWN
 
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  test:
+  publish:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Send Luau test to Roblox
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Install Rojo
+        run: |
+          curl -L --fail -o rojo.zip \
+            https://github.com/rojo-rbx/rojo/releases/download/v7.7.0/rojo-7.7.0-linux-x86_64.zip
+          unzip -q rojo.zip -d rojo-bin
+          chmod +x rojo-bin/rojo
+
+      - name: Check project structure
+        run: |
+          jq -e '.tree.Workspace != null' default.project.json
+          test -d src/Workspace
+
+      - name: Build Roblox place
+        run: |
+          ./rojo-bin/rojo build default.project.json -o build.rbxlx
+          test -s build.rbxlx
+
+      - name: Publish to Roblox
         env:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
         run: |
           set -euo pipefail
 
           curl --fail-with-body --silent --show-error \
-            --request POST \
-            --url "https://apis.roblox.com/cloud/v2/universes/9405442780/places/128421580906173/luau-execution-session-tasks" \
+            --request PATCH \
+            --url "https://apis.roblox.com/assets/v1/assets/128421580906173" \
             --header "x-api-key: ${ROBLOX_API_KEY}" \
-            --header "Content-Type: application/json" \
-            --data '{"script":"return \"RISE_OF_THE_UNKNOWN_OK\""}'
-        
+            --form-string 'request={"assetId":128421580906173,"assetType":"Place","published":true}' \
+            --form "fileContent=@build.rbxlx;type=application/xml" \
+            --output operation.json
+
+          OPERATION=$(jq -r '.path // empty' operation.json)
+          test -n "$OPERATION"
+
+          for i in $(seq 1 60); do
+            curl --fail-with-body --silent --show-error \
+              --url "https://apis.roblox.com/assets/v1/${OPERATION}" \
+              --header "x-api-key: ${ROBLOX_API_KEY}" \
+              --output status.json
+
+            if [ "$(jq -r '.done // false' status.json)" = "true" ]; then
+              jq -e '.response.isPublished == true' status.json
+              echo "Publication Roblox réussie."
+              exit 0
+            fi
+
+            sleep 5
+          done
+
+          echo "Délai dépassé : publication non confirmée."
+          exit 1
+          
