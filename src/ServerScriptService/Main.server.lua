@@ -38,8 +38,6 @@ local function grantStartingWeapon(player: Player, className: string)
 	handle.Parent = tool
 	tool.Parent = player.Backpack
 end
-	return profiles[player.UserId]
-end
 
 local loadErrors: { [number]: boolean } = {}
 

@@ -47,8 +47,8 @@ local function createUI()
 
 	local frame = Instance.new("Frame")
 	frame.Name = "MainFrame"
-	frame.Size = UDim2.new(0, 520, 0, 420)
-	frame.Position = UDim2.new(0.5, -260, 0.5, -210)
+	frame.Size = UDim2.new(0.9, 0, 0.8, 0)
+	frame.Position = UDim2.new(0.05, 0, 0.1, 0)
 	frame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
 	frame.BorderSizePixel = 0
 	frame.Parent = screenGui
@@ -131,10 +131,19 @@ end)
 
 -- Init
 task.spawn(function()
-	-- Wait briefly for data load
-	task.wait(1)
-	if hasClass() then
-		return
+	local attempts = 0
+	while attempts < 50 do
+		local ok, data = pcall(function()
+			return GetPlayerData:InvokeServer()
+		end)
+		if ok and type(data) == "table" then
+			if data.Class ~= nil then
+				return
+			end
+			createUI()
+			return
+		end
+		attempts += 1
+		task.wait(0.2)
 	end
-	createUI()
 end)
