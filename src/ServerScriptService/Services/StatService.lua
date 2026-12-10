@@ -90,6 +90,9 @@ function StatService.SelectRace(profile: { [string]: any }, raceName: string): (
 end
 function StatService.SelectClass(profile: { [string]: any }, className: string): (boolean, string?)
 	if type(profile) ~= "table" then
+		return false, "invalid_profile"
+	end
+	if profile.Class ~= nil then
 		return false, "class_already_set"
 	end
 	if not GameConfig.IsValidClass(className) then
