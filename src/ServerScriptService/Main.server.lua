@@ -9,14 +9,14 @@ local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local PlayerDataService = require(script.Parent.Services.PlayerDataService)
 local StatService = require(script.Parent.Services.StatService)
-local CurrencyService = require(script.Parent.Services.CurrencyService)
+local InventoryService = require(script.Parent.Services.InventoryService)
 
 local _, remotes = Remotes.Init(GameConfig.Remotes)
 
 local AllocateStatRemote = remotes.AllocateStat :: RemoteEvent
 local GetPlayerDataRemote = remotes.GetPlayerData :: RemoteFunction
 local SelectRaceRemote = remotes.SelectRace :: RemoteFunction
-local SelectClassRemote = remotes.SelectClass :: RemoteFunction
+local RespecRemote = remotes.Respec :: RemoteFunction
 
 -- Server-side profile cache keyed by UserId.
 local profiles: { [number]: { [string]: any } } = {}
@@ -152,6 +152,44 @@ SelectClassRemote.OnServerInvoke = function(player: Player, className: any): (bo
 	profiles[player.UserId] = copy
 	PlayerDataService.SetCached(player.UserId, copy)
 	grantStartingWeapon(player, className)
+	local statsChanged = remotes.StatsChanged
+	if statsChanged then
+		statsChanged:FireClient(player, copy.Attributes, copy.AttributePoints)
+	end
+	return true, nil
+end
+
+RespecRemote.OnServerInvoke = function(player: Player): (boolean, string?)
+	local profile = profiles[player.UserId]
+	if not profile or loadErrors[player.UserId] then
+		return false, "profile_unavailable"
+	end
+	local cost = GameConfig.RespecGemCost
+	if (profile.Gems or 0) < cost then
+		return false, "insufficient_gems"
+	end
+	-- Transactional copy
+	local copy = {}
+	for k, v in pairs(profile) do
+		if type(v) == "table" then
+			local t = {}
+			for kk, vv in pairs(v) do t[kk] = vv end
+			copy[k] = t
+		else
+			copy[k] = v
+		end
+	end
+	local ok, reason = StatService.Respec(copy)
+	if not ok then
+		return false, reason or "respec_failed"
+	end
+	copy.Gems -= cost
+	local saved = PlayerDataService.SaveProfile(player.UserId, copy)
+	if not saved then
+		return false, "save_failed"
+	end
+	profiles[player.UserId] = copy
+	PlayerDataService.SetCached(player.UserId, copy)
 	local statsChanged = remotes.StatsChanged
 	if statsChanged then
 		statsChanged:FireClient(player, copy.Attributes, copy.AttributePoints)

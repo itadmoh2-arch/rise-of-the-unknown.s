@@ -118,4 +118,28 @@ end
 	return true, nil
 end
 
-return StatService
+function StatService.Respec(profile: { [string]: any }): (boolean, string?)
+	if type(profile) ~= "table" then
+		return false, "invalid_profile"
+	end
+	if type(profile.Class) ~= "string" then
+		return false, "no_class"
+	end
+	local stats = GameConfig.StartingStats[profile.Class]
+	local attrs = {}
+	for _, attr in ipairs(GameConfig.Attributes) do
+		attrs[attr] = (stats and stats[attr]) or 0
+	end
+	if profile.Race and GameConfig.RaceBonuses[profile.Race] then
+		for attr, bonus in pairs(GameConfig.RaceBonuses[profile.Race]) do
+			attrs[attr] = (attrs[attr] or 0) + bonus
+		end
+	end
+	profile.Attributes = attrs
+	profile.AttributePoints = (profile.Level or 1) - 1
+	if profile.AttributePoints < 0 then
+		profile.AttributePoints = 0
+	end
+	profile.UpdatedAt = os.time()
+	return true, nil
+end

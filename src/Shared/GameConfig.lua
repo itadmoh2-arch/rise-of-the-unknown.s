@@ -4,7 +4,7 @@
 
 local GameConfig = {}
 
-GameConfig.MaxLevel = 100
+GameConfig.RespecGemCost = 500
 GameConfig.StartingLevel = 1
 GameConfig.AttributePointsPerLevel = 1
 
@@ -43,6 +43,7 @@ GameConfig.DataStoreName = "RiseOfTheUnknown_PlayerData_v1"
 GameConfig.Remotes = {
 	SelectRace = "SelectRace",
 	SelectClass = "SelectClass",
+	Respec = "Respec",
 	AllocateStat = "AllocateStat",
 	GetPlayerData = "GetPlayerData",
 	CurrencyChanged = "CurrencyChanged",
@@ -77,6 +78,7 @@ end
 		Attributes = nil :: { [string]: number }?,
 		Gold = 0,
 		Gems = 0,
+		Inventory = {},
 		CreatedAt = os.time(),
 		UpdatedAt = os.time(),
 	}

@@ -2,29 +2,30 @@
 -- InventoryService.lua
 local InventoryService = {}
 
-local inventories: { [number]: { [string]: number } } = {}
-
-function InventoryService.Get(userId: number): { [string]: number }
-	if not inventories[userId] then
-		inventories[userId] = {}
+function InventoryService.Get(profile: { [string]: any }): { [string]: number }
+	if type(profile) ~= "table" then
+		return {}
 	end
-	return inventories[userId]
+	if type(profile.Inventory) ~= "table" then
+		profile.Inventory = {}
+	end
+	return profile.Inventory
 end
 
-function InventoryService.AddItem(userId: number, itemId: string, amount: number): boolean
-	if type(itemId) ~= "string" or type(amount) ~= "number" or amount <= 0 then
+function InventoryService.AddItem(profile: { [string]: any }, itemId: string, amount: number): boolean
+	if type(profile) ~= "table" or type(itemId) ~= "string" or type(amount) ~= "number" or amount <= 0 then
 		return false
 	end
-	local inv = InventoryService.Get(userId)
+	local inv = InventoryService.Get(profile)
 	inv[itemId] = (inv[itemId] or 0) + amount
 	return true
 end
 
-function InventoryService.RemoveItem(userId: number, itemId: string, amount: number): boolean
-	if type(itemId) ~= "string" or type(amount) ~= "number" or amount <= 0 then
+function InventoryService.RemoveItem(profile: { [string]: any }, itemId: string, amount: number): boolean
+	if type(profile) ~= "table" or type(itemId) ~= "string" or type(amount) ~= "number" or amount <= 0 then
 		return false
 	end
-	local inv = InventoryService.Get(userId)
+	local inv = InventoryService.Get(profile)
 	if (inv[itemId] or 0) < amount then
 		return false
 	end
@@ -33,10 +34,6 @@ function InventoryService.RemoveItem(userId: number, itemId: string, amount: num
 		inv[itemId] = nil
 	end
 	return true
-end
-
-function InventoryService.Clear(userId: number)
-	inventories[userId] = {}
 end
 
 return InventoryService

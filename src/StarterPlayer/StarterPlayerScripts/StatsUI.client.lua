@@ -49,7 +49,19 @@ local function createUI()
 		y += 34
 	end
 
-	gui = screenGui
+	local respec = Instance.new("TextButton")
+	respec.Size = UDim2.new(1, -10, 0, 28)
+	respec.Position = UDim2.new(0, 5, 0, y)
+	respec.BackgroundColor3 = Color3.fromRGB(120, 60, 60)
+	respec.TextColor3 = Color3.fromRGB(255, 255, 255)
+	respec.Font = Enum.Font.GothamBold
+	respec.TextSize = 14
+	respec.Text = "Respec (gemmes)"
+	respec.Parent = frame
+	respec.MouseButton1Click:Connect(function()
+		local RespecRemote = remotesFolder:WaitForChild("Respec") :: RemoteFunction
+		pcall(function() RespecRemote:InvokeServer() end)
+	end)
 end
 
 task.spawn(function()

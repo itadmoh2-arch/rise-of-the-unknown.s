@@ -37,7 +37,7 @@ function Remotes.Init(configRemotes: { [string]: string })
 	for key, name in pairs(configRemotes) do
 		-- RemoteFunctions end with "Function" suffix convention? Keep explicit mapping.
 		local className = "RemoteEvent"
-		if key == "GetPlayerData" or key == "SelectClass" or key == "SelectRace" then
+		if key == "GetPlayerData" or key == "SelectClass" or key == "SelectRace" or key == "Respec" then
 			className = "RemoteFunction"
 		end
 		result[key] = getOrCreateRemote(folder, name, className)
