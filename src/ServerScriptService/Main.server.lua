@@ -17,6 +17,7 @@ local AllocateStatRemote = remotes.AllocateStat :: RemoteEvent
 local GetPlayerDataRemote = remotes.GetPlayerData :: RemoteFunction
 local SelectRaceRemote = remotes.SelectRace :: RemoteFunction
 local SelectClassRemote = remotes.SelectClass :: RemoteFunction
+local RespecRemote = remotes.Respec :: RemoteFunction
 local AttackRemote = remotes.Attack :: RemoteEvent
 local UseSkillRemote = remotes.UseSkill :: RemoteEvent
 
