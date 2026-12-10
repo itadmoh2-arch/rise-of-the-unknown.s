@@ -291,6 +291,12 @@ UseSkillRemote.OnServerEvent:Connect(function(player: Player, skillName: any, ta
 	if not profile or loadErrors[player.UserId] then
 		return
 	end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local hrp = character and character:FindFirstChild("HumanoidRootPart")
+	if not character or not humanoid or humanoid.Health <= 0 or not hrp then
+		return
+	end
 	if type(skillName) ~= "string" then
 		return
 	end
@@ -308,30 +314,63 @@ UseSkillRemote.OnServerEvent:Connect(function(player: Player, skillName: any, ta
 	if not allowed then
 		return
 	end
+	local isHeal = skillName == "HolyHeal"
+	local targetHumanoid = nil
+	local targetRoot = nil
+	if isHeal then
+		if target == nil then
+			targetHumanoid = humanoid
+			targetRoot = hrp
+		elseif typeof(target) == "Instance" and target:IsA("Model") then
+			targetHumanoid = target:FindFirstChildOfClass("Humanoid")
+			targetRoot = target.PrimaryPart
+		elseif typeof(target) == "Instance" and target:IsA("Player") then
+			local tchar = target.Character
+			targetHumanoid = tchar and tchar:FindFirstChildOfClass("Humanoid")
+			targetRoot = tchar and tchar:FindFirstChild("HumanoidRootPart")
+		end
+		if not targetHumanoid or not targetRoot then
+			return
+		end
+		if (hrp.Position - targetRoot.Position).Magnitude > 12 then
+			return
+		end
+	else
+		if typeof(target) ~= "Instance" or not target:IsA("Model") then
+			return
+		end
+		local data = MonsterService.Get(target)
+		if not data or data.Dead then
+			return
+		end
+		targetRoot = target.PrimaryPart
+		if not targetRoot or (hrp.Position - targetRoot.Position).Magnitude > 12 then
+			return
+		end
+	end
 	local now = tick()
 	if profile.LastSkill and now - profile.LastSkill < 2 then
 		return
 	end
-	profile.LastSkill = now
 	-- mana check placeholder: require 10 mana (Spirit-based)
 	if (profile.Mana or 0) < 10 then
 		return
 	end
+	profile.LastSkill = now
 	profile.Mana = (profile.Mana or 0) - 10
-	if typeof(target) == "Instance" and target:IsA("Model") then
+	if isHeal then
+		local maxHp = targetHumanoid.MaxHealth
+		targetHumanoid.Health = math.min(maxHp, targetHumanoid.Health + 25)
+	else
 		local data = MonsterService.Get(target)
 		if data and not data.Dead then
-			local targetRoot = target.PrimaryPart
-			local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-			if targetRoot and hrp and (hrp.Position - targetRoot.Position).Magnitude <= 12 then
-				local dmg = CombatService.MagicalDamage(profile, { Attributes = { Spirit = 0 } }, 10)
-				local _, killed = MonsterService.Damage(target, dmg, player)
-				if killed then
-					StatService.AddXP(profile, data.RewardXP or 0)
-					CurrencyService.AddGold(profile, data.RewardGold or 0)
-					PlayerDataService.SetCached(player.UserId, profile)
-					PlayerDataService.SaveProfile(player.UserId, profile)
-				end
+			local dmg = CombatService.MagicalDamage(profile, { Attributes = { Spirit = 0 } }, 10)
+			local _, killed = MonsterService.Damage(target, dmg, player)
+			if killed then
+				StatService.AddXP(profile, data.RewardXP or 0)
+				CurrencyService.AddGold(profile, data.RewardGold or 0)
+				PlayerDataService.SetCached(player.UserId, profile)
+				PlayerDataService.SaveProfile(player.UserId, profile)
 			end
 		end
 	end
