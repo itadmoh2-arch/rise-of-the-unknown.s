@@ -105,7 +105,17 @@ local function createUI()
 		if not selectedClass then
 			return
 		end
-		SelectClass:FireServer(selectedClass)
+		local ok, result = pcall(function()
+			return SelectClass:InvokeServer(selectedClass)
+		end)
+		if ok and result == true then
+			if gui then
+				gui:Destroy()
+				gui = nil
+			end
+		else
+			warn("[ClassSelection] Selection failed:", result)
+		end
 	end)
 
 	gui = screenGui

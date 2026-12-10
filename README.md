@@ -10,6 +10,8 @@ Foundations for the Roblox game RISE OF THE UNKNOWN.
 4. Ensure `DataStoreService` is enabled and the experience has API access.
 5. Play test: profiles load/save via DataStoreService.
 
-## Security
+## Déploiement
 
-All currency and stat mutations are validated on the server. Clients can only request actions via RemoteEvents/RemoteFunctions; they cannot write data directly.
+1. `rojo build default.project.json -o build.rbxlx`
+2. Publier via Open Cloud avec la clé API dans les secrets GitHub.
+3. Ne jamais stocker la clé dans les fichiers.

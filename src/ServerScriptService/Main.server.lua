@@ -15,9 +15,11 @@ local _, remotes = Remotes.Init(GameConfig.Remotes)
 
 local AllocateStatRemote = remotes.AllocateStat :: RemoteEvent
 local GetPlayerDataRemote = remotes.GetPlayerData :: RemoteFunction
+local SelectClassRemote = remotes.SelectClass :: RemoteFunction
 
 -- Server-side profile cache keyed by UserId.
 local profiles: { [number]: { [string]: any } } = {}
+local loadErrors: { [number]: boolean } = {}
 
 local function grantStartingWeapon(player: Player, className: string)
 	local weaponName = "Sword"
@@ -29,8 +31,8 @@ local function grantStartingWeapon(player: Player, className: string)
 		weaponName = "MagicStaff"
 		size = Vector3.new(1, 1, 4)
 	end
-	-- Avoid duplicate grants
-	for _, container in ipairs({player.Backpack, player.Character}) do
+	-- Avoid duplicate grants in Backpack and StarterGear
+	for _, container in ipairs({player.Backpack, player:FindFirstChild("StarterGear")}) do
 		if container then
 			for _, child in ipairs(container:GetChildren()) do
 				if child:IsA("Tool") and child.Name == weaponName then
@@ -46,10 +48,17 @@ local function grantStartingWeapon(player: Player, className: string)
 	handle.Name = "Handle"
 	handle.Size = size
 	handle.Parent = tool
+	-- Persist across respawn
+	local starterGear = player:FindFirstChild("StarterGear")
+	if not starterGear then
+		starterGear = Instance.new("Folder")
+		starterGear.Name = "StarterGear"
+		starterGear.Parent = player
+	end
+	local toolCopy = tool:Clone()
+	toolCopy.Parent = starterGear
 	tool.Parent = player.Backpack
 end
-
-local loadErrors: { [number]: boolean } = {}
 
 local function loadOrCreateProfile(player: Player)
 	local loaded, status = PlayerDataService.LoadProfile(player.UserId)
@@ -70,7 +79,6 @@ local function loadOrCreateProfile(player: Player)
 			profile.Attributes[attr] = 0
 		end
 	end
-	-- Coherence: ensure points non-negative
 	if type(profile.AttributePoints) ~= "number" or profile.AttributePoints < 0 then
 		profile.AttributePoints = 0
 	end
@@ -78,12 +86,32 @@ local function loadOrCreateProfile(player: Player)
 	PlayerDataService.SetCached(player.UserId, profile)
 end
 
-Players.PlayerAdded:Connect(function(player)
-	loadOrCreateProfile(player)
-end)
+SelectClassRemote.OnServerInvoke = function(player: Player, className: any): (boolean, string?)
+	local profile = profiles[player.UserId]
+	if not profile or loadErrors[player.UserId] then
+		return false, "profile_unavailable"
+	end
+	if type(className) ~= "string" then
+		return false, "invalid_class"
+	end
+	local ok, reason = StatService.SelectClass(profile, className)
+	if not ok then
+		warn("[Main] SelectClass rejected for", player.Name, reason)
+		return false, reason or "select_failed"
+	end
+	grantStartingWeapon(player, className)
+	PlayerDataService.SetCached(player.UserId, profile)
+	local saved = PlayerDataService.SaveProfile(player.UserId, profile)
+	if not saved then
+		return false, "save_failed"
+	end
+	local statsChanged = remotes.StatsChanged
+	if statsChanged then
+		statsChanged:FireClient(player, profile.Attributes, profile.AttributePoints)
+	end
+	return true, nil
+end
 
-
--- Single OnServerInvoke binding outside PlayerAdded to avoid duplicates.
 GetPlayerDataRemote.OnServerInvoke = function(requestingPlayer: Player)
 	local p = profiles[requestingPlayer.UserId]
 	if not p then
@@ -102,36 +130,11 @@ GetPlayerDataRemote.OnServerInvoke = function(requestingPlayer: Player)
 	return copy
 end
 
-local SelectClassRemote = remotes.SelectClass :: RemoteEvent
-
-SelectClassRemote.OnServerEvent:Connect(function(player: Player, className: any)
-	local profile = profiles[player.UserId]
-	if not profile or loadErrors[player.UserId] then
-		return
-	end
-	if type(className) ~= "string" then
-		return
-	end
-	local ok, reason = StatService.SelectClass(profile, className)
-	if not ok then
-		warn("[Main] SelectClass rejected for", player.Name, reason)
-		return
-	end
-	PlayerDataService.SetCached(player.UserId, profile)
-		PlayerDataService.SaveProfile(player.UserId, profile)
-		grantStartingWeapon(player, className)
-		local statsChanged = remotes.StatsChanged
-	if statsChanged then
-		statsChanged:FireClient(player, profile.Attributes, profile.AttributePoints)
-	end
-end)
-
 AllocateStatRemote.OnServerEvent:Connect(function(player: Player, attributeName: any)
 	local profile = profiles[player.UserId]
 	if not profile or loadErrors[player.UserId] then
 		return
 	end
-	-- Server-side validation only.
 	if type(attributeName) ~= "string" then
 		return
 	end
@@ -141,11 +144,14 @@ AllocateStatRemote.OnServerEvent:Connect(function(player: Player, attributeName:
 		return
 	end
 	PlayerDataService.SetCached(player.UserId, profile)
-	-- Notify client (client script would listen; optional).
 	local statsChanged = remotes.StatsChanged
 	if statsChanged then
 		statsChanged:FireClient(player, profile.Attributes, profile.AttributePoints)
 	end
+end)
+
+Players.PlayerAdded:Connect(function(player)
+	loadOrCreateProfile(player)
 end)
 
 Players.PlayerRemoving:Connect(function(player)
@@ -158,7 +164,6 @@ Players.PlayerRemoving:Connect(function(player)
 	PlayerDataService.ClearCache(player.UserId)
 end)
 
--- Auto-save
 PlayerDataService.StartAutoSave(function()
 	local list = {}
 	for _, p in ipairs(Players:GetPlayers()) do
@@ -167,7 +172,6 @@ PlayerDataService.StartAutoSave(function()
 	return list
 end, 120)
 
--- BindToClose
 game:BindToClose(function()
 	for userId, profile in pairs(profiles) do
 		if loadErrors[userId] then
