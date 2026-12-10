@@ -1,0 +1,91 @@
+--!strict
+-- GameConfig.lua
+-- Central configuration for RISE OF THE UNKNOWN foundations.
+
+local GameConfig = {}
+
+GameConfig.MaxLevel = 100
+GameConfig.StartingLevel = 1
+GameConfig.AttributePointsPerLevel = 1
+
+GameConfig.Classes = { "Warrior", "Archer", "Mage" }
+
+GameConfig.Attributes = { "Strength", "Agility", "Intelligence", "Vitality", "Spirit" }
+
+GameConfig.XP = {
+	Base = 100,
+	Exponent = 1.5,
+}
+
+function GameConfig.XPForLevel(level: number): number
+	if level < 1 then
+		level = 1
+	end
+	return math.floor(GameConfig.XP.Base * (level ^ GameConfig.XP.Exponent))
+end
+
+function GameConfig.TotalXPForLevel(level: number): number
+	local total = 0
+	for l = 1, level - 1 do
+		total += GameConfig.XPForLevel(l)
+	end
+	return total
+end
+
+GameConfig.StartingStats = {
+	Warrior = { Strength = 5, Agility = 2, Intelligence = 1, Vitality = 5, Spirit = 2 },
+	Archer = { Strength = 2, Agility = 5, Intelligence = 2, Vitality = 3, Spirit = 3 },
+	Mage = { Strength = 1, Agility = 2, Intelligence = 5, Vitality = 2, Spirit = 5 },
+}
+
+GameConfig.DataStoreName = "RiseOfTheUnknown_PlayerData_v1"
+
+GameConfig.Remotes = {
+	AllocateStat = "AllocateStat",
+	GetPlayerData = "GetPlayerData",
+	CurrencyChanged = "CurrencyChanged",
+	StatsChanged = "StatsChanged",
+}
+
+GameConfig.DefaultProfile = function(className: string?): { [string]: any }
+	local profile = {
+		Version = 1,
+		Class = className,
+		Level = GameConfig.StartingLevel,
+		XP = 0,
+		AttributePoints = 0,
+		Attributes = nil :: { [string]: number }?,
+		Gold = 0,
+		Gems = 0,
+		CreatedAt = os.time(),
+		UpdatedAt = os.time(),
+	}
+	if className and GameConfig.StartingStats[className] then
+		local stats = {}
+		for attr, value in pairs(GameConfig.StartingStats[className]) do
+			stats[attr] = value
+		end
+		profile.Attributes = stats
+	end
+	return profile
+end
+
+function GameConfig.IsValidClass(className: any): boolean
+	for _, c in ipairs(GameConfig.Classes) do
+		if c == className then
+			return true
+		end
+	end
+	return false
+end
+
+function GameConfig.IsValidAttribute(attr: any): boolean
+	for _, a in ipairs(GameConfig.Attributes) do
+		if a == attr then
+			return true
+		end
+	end
+	return false
+end
+
+return GameConfig
