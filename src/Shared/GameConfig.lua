@@ -63,7 +63,24 @@ GameConfig.Skills = {
 	Paladin = { "HolyHeal" },
 }
 
-GameConfig.Races = { "Human", "Elf", "Dwarf", "Demon", "Beastman", "Celestial" }
+GameConfig.BaseAttribute = 100
+
+GameConfig.RaceInfo = {
+	Human = { Display = "Human", Description = "Polyvalent.", Passive = "Adaptation", Bonus = { Strength = 5, Agility = 5, Intelligence = 5, Vitality = 5, Spirit = 5 } },
+	Elf = { Display = "Elf", Description = "Agilité et mana.", Passive = "Elven Grace", Bonus = { Strength = -5, Agility = 20, Intelligence = 15, Vitality = -5, Spirit = 10 } },
+	Dwarf = { Display = "Dwarf", Description = "Défense et endurance.", Passive = "Stone Skin", Bonus = { Strength = 15, Agility = -10, Intelligence = 0, Vitality = 25, Spirit = -5 } },
+	Demon = { Display = "Demon", Description = "Puissance offensive.", Passive = "Demonic Rage", Bonus = { Strength = 20, Agility = 10, Intelligence = 15, Vitality = -10, Spirit = -5 } },
+	Beastman = { Display = "Beastman", Description = "Vitesse et coups critiques.", Passive = "Wild Instinct", Bonus = { Strength = 15, Agility = 20, Intelligence = -10, Vitality = 10, Spirit = -5 } },
+	Celestial = { Display = "Celestial", Description = "Magie et soutien.", Passive = "Blessing", Bonus = { Strength = 5, Agility = 10, Intelligence = 20, Vitality = 10, Spirit = 20 } },
+}
+
+GameConfig.ClassInfo = {
+	Warrior = { Display = "Warrior", Description = "Force et défense.", Bonus = { Strength = 20, Agility = 5, Intelligence = -10, Vitality = 15, Spirit = -5 } },
+	Mage = { Display = "Mage", Description = "Magie.", Bonus = { Strength = -15, Agility = 5, Intelligence = 25, Vitality = -5, Spirit = 20 } },
+	Assassin = { Display = "Assassin", Description = "Vitesse.", Bonus = { Strength = 10, Agility = 25, Intelligence = -5, Vitality = -10, Spirit = 0 } },
+	Archer = { Display = "Archer", Description = "Précision.", Bonus = { Strength = 10, Agility = 20, Intelligence = 5, Vitality = 0, Spirit = 5 } },
+	Paladin = { Display = "Paladin", Description = "Protection.", Bonus = { Strength = 10, Agility = -5, Intelligence = 10, Vitality = 20, Spirit = 15 } },
+}
 
 GameConfig.RaceBonuses = {
 	Human = { Strength = 1, Agility = 1, Intelligence = 1, Vitality = 1, Spirit = 1 },
