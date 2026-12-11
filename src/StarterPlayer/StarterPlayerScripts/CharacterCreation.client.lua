@@ -209,7 +209,6 @@ local function tryShow()
 		createUI()
 	end
 end
-end
 
 -- Handle late signal
 playerGui:GetAttributeChangedSignal("OpenCharacterCreation"):Connect(function()
