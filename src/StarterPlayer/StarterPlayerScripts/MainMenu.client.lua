@@ -35,7 +35,10 @@ playBtn.MouseButton1Click:Connect(function()
 	if ok and type(data) == "table" and data.Race and data.Class then
 		screenGui:Destroy()
 	else
-		-- creation UI already handles race/class selection
-		playBtn.Text = "Complete creation first"
+		local cc = player.PlayerGui:FindFirstChild("CharacterCreation")
+		if not cc then
+			-- trigger by requiring? Instead just destroy menu and let CharacterCreation handle
+		end
+		screenGui:Destroy()
 	end
 end)

@@ -47,6 +47,8 @@ title.Parent = frame
 
 -- Race carousel
 local raceIndex = 1
+local raceLocked = false
+local classLocked = false
 local raceLabel = Instance.new("TextLabel")
 raceLabel.Size = UDim2.new(1, -20, 0, 30)
 raceLabel.Position = UDim2.new(0, 10, 0, 50)
@@ -135,6 +137,8 @@ statusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
 statusLabel.BackgroundTransparency = 1
 statusLabel.Parent = frame
 confirmRace.MouseButton1Click:Connect(function()
+	if raceLocked then return end
+	raceLocked = true
 	confirmRace.Active = false
 	confirmRace.Text = "..."
 	local ok, res = pcall(function() return SelectRace:InvokeServer(RACES[raceIndex]) end)
@@ -148,6 +152,7 @@ confirmRace.MouseButton1Click:Connect(function()
 	else
 		confirmRace.Text = "Confirm Race"
 		statusLabel.Text = "Race failed: " .. tostring(res)
+		raceLocked = false
 	end
 end)
 
@@ -157,6 +162,8 @@ rightClass.Visible = false
 confirmClass.Visible = false
 
 confirmClass.MouseButton1Click:Connect(function()
+	if classLocked then return end
+	classLocked = true
 	confirmClass.Active = false
 	confirmClass.Text = "..."
 	local ok, res = pcall(function() return SelectClass:InvokeServer(CLASSES[classIndex]) end)
@@ -168,6 +175,7 @@ confirmClass.MouseButton1Click:Connect(function()
 	else
 		confirmClass.Text = "Confirm Class"
 		statusLabel.Text = "Class failed: " .. tostring(res)
+		classLocked = false
 	end
 end)
 
