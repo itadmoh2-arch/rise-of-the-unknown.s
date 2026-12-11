@@ -31,7 +31,10 @@ playBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 playBtn.Parent = screenGui
 
 playBtn.MouseButton1Click:Connect(function()
+	if playBtn.Active == false then return end
+	playBtn.Active = false
 	local ok, data = pcall(function() return GetPlayerData:InvokeServer() end)
+	playBtn.Active = true
 	if not ok or type(data) ~= "table" then
 		playBtn.Text = "Retry"
 		return
