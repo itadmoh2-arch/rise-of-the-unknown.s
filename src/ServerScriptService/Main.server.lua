@@ -322,6 +322,9 @@ UseSkillRemote.OnServerEvent:Connect(function(player: Player, skillName: any, ta
 			targetHumanoid = humanoid
 			targetRoot = hrp
 		elseif typeof(target) == "Instance" and target:IsA("Player") then
+			if not target.Parent then
+				return
+			end
 			local tchar = target.Character
 			targetHumanoid = tchar and tchar:FindFirstChildOfClass("Humanoid")
 			targetRoot = tchar and tchar:FindFirstChild("HumanoidRootPart")
@@ -346,6 +349,9 @@ UseSkillRemote.OnServerEvent:Connect(function(player: Player, skillName: any, ta
 		if not targetRoot or (hrp.Position - targetRoot.Position).Magnitude > 12 then
 			return
 		end
+	end
+	if isHeal and targetHumanoid.Health >= targetHumanoid.MaxHealth then
+		return
 	end
 	local now = tick()
 	if profile.LastSkill and now - profile.LastSkill < 2 then
