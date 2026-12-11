@@ -134,6 +134,7 @@ statusLabel.Text = ""
 statusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
 statusLabel.BackgroundTransparency = 1
 statusLabel.Parent = frame
+confirmRace.MouseButton1Click:Connect(function()
 	confirmRace.Active = false
 	confirmRace.Text = "..."
 	local ok, res = pcall(function() return SelectRace:InvokeServer(RACES[raceIndex]) end)
