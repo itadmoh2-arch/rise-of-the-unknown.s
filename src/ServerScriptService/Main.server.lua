@@ -390,11 +390,22 @@ UseSkillRemote.OnServerEvent:Connect(function(player: Player, skillName: any, ta
 	end
 end)
 
+local function syncAttributes(player: Player, profile: { [string]: any })
+	if not profile then return end
+	player:SetAttribute("Level", profile.Level or 1)
+	player:SetAttribute("XP", profile.XP or 0)
+	local xpToNext = GameConfig.XPForLevel(profile.Level or 1)
+	player:SetAttribute("XPToNext", xpToNext)
+	player:SetAttribute("AttributePoints", profile.AttributePoints or 0)
+end
 Players.PlayerAdded:Connect(function(player)
 	loadOrCreateProfile(player)
 	local profile = profiles[player.UserId]
-	if profile and profile.Class then
-		grantStartingWeapon(player, profile.Class)
+	if profile then
+		syncAttributes(player, profile)
+		if profile.Class then
+			grantStartingWeapon(player, profile.Class)
+		end
 	end
 	player.CharacterAdded:Connect(function()
 		local p = profiles[player.UserId]
