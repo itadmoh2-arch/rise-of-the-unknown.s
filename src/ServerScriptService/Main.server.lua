@@ -7,14 +7,23 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
-local PlayerDataService = require(script.Parent.Services.PlayerDataService)
-local StatService = require(script.Parent.Services.StatService)
-local InventoryService = require(script.Parent.Services.InventoryService)
-local CombatService = require(script.Parent.Services.CombatService)
-local CurrencyService = require(script.Parent.Services.CurrencyService)
-local MonsterService = require(script.Parent.Services.MonsterService)
-
 local _, remotes = Remotes.Init(GameConfig.Remotes)
+
+local function safeRequire(path)
+	local ok, mod = pcall(require, path)
+	if not ok then
+		warn("[Main] Require failed:", path, mod)
+		return nil
+	end
+	return mod
+end
+
+local PlayerDataService = safeRequire(script.Parent.Services.PlayerDataService)
+local StatService = safeRequire(script.Parent.Services.StatService)
+local InventoryService = safeRequire(script.Parent.Services.InventoryService)
+local CombatService = safeRequire(script.Parent.Services.CombatService)
+local CurrencyService = safeRequire(script.Parent.Services.CurrencyService)
+local MonsterService = safeRequire(script.Parent.Services.MonsterService)
 
 local AllocateStatRemote = remotes.AllocateStat :: RemoteEvent
 local GetPlayerDataRemote = remotes.GetPlayerData :: RemoteFunction

@@ -144,3 +144,5 @@ function StatService.Respec(profile: { [string]: any }): (boolean, string?)
 	profile.UpdatedAt = os.time()
 	return true, nil
 end
+
+return StatService
