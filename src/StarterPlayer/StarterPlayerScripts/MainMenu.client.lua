@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
 local remotesFolder = ReplicatedStorage:WaitForChild("Remotes")
 local GetPlayerData = remotesFolder:WaitForChild("GetPlayerData") :: RemoteFunction
 

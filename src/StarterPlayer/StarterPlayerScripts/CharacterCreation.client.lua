@@ -180,7 +180,8 @@ local function createUI()
 		local ok, res = pcall(function() return SelectClass:InvokeServer(CLASSES[classIndex]) end)
 		confirmClass.Active = true
 		if ok and res == true then
-			screenGui:Destroy()
+		playerGui:SetAttribute("OpenCharacterCreation", false)
+		screenGui:Destroy()
 			gui = nil
 			local mainMenu = playerGui:FindFirstChild("MainMenu")
 			if mainMenu then mainMenu:Destroy() end
@@ -204,9 +205,10 @@ local function tryShow()
 	if playerGui:FindFirstChild("CharacterCreation") then
 		return
 	end
-	if shouldShow() or playerGui:GetAttribute("OpenCharacterCreation") == true then
+	if playerGui:GetAttribute("OpenCharacterCreation") == true then
 		createUI()
 	end
+end
 end
 
 -- Handle late signal
