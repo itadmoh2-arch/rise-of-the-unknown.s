@@ -43,7 +43,7 @@ playBtn.MouseButton1Click:Connect(function()
 	if data.Race and data.Class then
 		screenGui:Destroy()
 	else
-		_G.OpenCharacterCreation = true
+		playerGui:SetAttribute("OpenCharacterCreation", true)
 		screenGui:Destroy()
 	end
 end)
