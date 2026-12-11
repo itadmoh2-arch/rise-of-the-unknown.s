@@ -32,13 +32,10 @@ playBtn.Parent = screenGui
 
 playBtn.MouseButton1Click:Connect(function()
 	local ok, data = pcall(function() return GetPlayerData:InvokeServer() end)
-	if ok and type(data) == "table" and data.Race and data.Class then
-		screenGui:Destroy()
-	else
-		local cc = player.PlayerGui:FindFirstChild("CharacterCreation")
-		if not cc then
-			-- trigger by requiring? Instead just destroy menu and let CharacterCreation handle
-		end
-		screenGui:Destroy()
+	if not ok or type(data) ~= "table" then
+		playBtn.Text = "Retry"
+		return
 	end
+	playBtn.Text = "PLAY"
+	screenGui:Destroy()
 end)
