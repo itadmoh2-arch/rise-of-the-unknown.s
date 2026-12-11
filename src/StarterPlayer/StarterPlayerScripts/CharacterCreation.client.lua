@@ -181,11 +181,14 @@ end)
 
 -- Auto-show only if needed
 task.spawn(function()
+	if player.PlayerGui:FindFirstChild("CharacterCreation") and screenGui ~= nil then
+		-- already exists
+	end
 	local attempts = 0
 	while attempts < 50 do
 		local ok, data = pcall(function() return GetPlayerData:InvokeServer() end)
 		if ok and type(data) == "table" then
-			if data.Race and data.Class then
+			if data.Race and data.Class and not _G.OpenCharacterCreation then
 				screenGui:Destroy()
 				return
 			end

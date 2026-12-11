@@ -37,5 +37,10 @@ playBtn.MouseButton1Click:Connect(function()
 		return
 	end
 	playBtn.Text = "PLAY"
-	screenGui:Destroy()
+	if data.Race and data.Class then
+		screenGui:Destroy()
+	else
+		_G.OpenCharacterCreation = true
+		screenGui:Destroy()
+	end
 end)
