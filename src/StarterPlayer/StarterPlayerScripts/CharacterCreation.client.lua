@@ -9,6 +9,21 @@ local GetPlayerData = remotesFolder:WaitForChild("GetPlayerData") :: RemoteFunct
 
 local RACES = { "Human", "Elf", "Dwarf", "Demon", "Beastman", "Celestial" }
 local CLASSES = { "Warrior", "Mage", "Assassin", "Archer", "Paladin" }
+local RACE_INFO = {
+	Human = "Polyvalent, bonus équilibrés.",
+	Elf = "Agilité et mana.",
+	Dwarf = "Défense et endurance.",
+	Demon = "Puissance offensive.",
+	Beastman = "Vitesse et coups critiques.",
+	Celestial = "Magie et soutien.",
+}
+local CLASS_INFO = {
+	Warrior = "Épée, force et défense.",
+	Mage = "Bâton magique, sorts.",
+	Assassin = "Dagues, vitesse.",
+	Archer = "Arc, précision.",
+	Paladin = "Épée et bouclier, soins.",
+}
 
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "CharacterCreation"
@@ -35,7 +50,7 @@ local raceIndex = 1
 local raceLabel = Instance.new("TextLabel")
 raceLabel.Size = UDim2.new(1, -20, 0, 30)
 raceLabel.Position = UDim2.new(0, 10, 0, 50)
-raceLabel.Text = "Race: " .. RACES[raceIndex]
+raceLabel.Text = "Race: " .. RACES[raceIndex] .. " - " .. RACE_INFO[RACES[raceIndex]]
 raceLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 raceLabel.Font = Enum.Font.GothamBold
 raceLabel.TextSize = 18
@@ -56,11 +71,11 @@ rightRace.Parent = frame
 
 leftRace.MouseButton1Click:Connect(function()
 	raceIndex = math.max(1, raceIndex - 1)
-	raceLabel.Text = "Race: " .. RACES[raceIndex]
+	raceLabel.Text = "Race: " .. RACES[raceIndex] .. " - " .. RACE_INFO[RACES[raceIndex]]
 end)
 rightRace.MouseButton1Click:Connect(function()
 	raceIndex = math.min(#RACES, raceIndex + 1)
-	raceLabel.Text = "Race: " .. RACES[raceIndex]
+	raceLabel.Text = "Race: " .. RACES[raceIndex] .. " - " .. RACE_INFO[RACES[raceIndex]]
 end)
 
 local confirmRace = Instance.new("TextButton")
@@ -76,7 +91,7 @@ local classIndex = 1
 local classLabel = Instance.new("TextLabel")
 classLabel.Size = UDim2.new(1, -20, 0, 30)
 classLabel.Position = UDim2.new(0, 10, 0, 200)
-classLabel.Text = "Class: " .. CLASSES[classIndex]
+classLabel.Text = "Class: " .. CLASSES[classIndex] .. " - " .. CLASS_INFO[CLASSES[classIndex]]
 classLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 classLabel.Font = Enum.Font.GothamBold
 classLabel.TextSize = 18
@@ -97,11 +112,11 @@ rightClass.Parent = frame
 
 leftClass.MouseButton1Click:Connect(function()
 	classIndex = math.max(1, classIndex - 1)
-	classLabel.Text = "Class: " .. CLASSES[classIndex]
+	classLabel.Text = "Class: " .. CLASSES[classIndex] .. " - " .. CLASS_INFO[CLASSES[classIndex]]
 end)
 rightClass.MouseButton1Click:Connect(function()
 	classIndex = math.min(#CLASSES, classIndex + 1)
-	classLabel.Text = "Class: " .. CLASSES[classIndex]
+	classLabel.Text = "Class: " .. CLASSES[classIndex] .. " - " .. CLASS_INFO[CLASSES[classIndex]]
 end)
 
 local confirmClass = Instance.new("TextButton")
@@ -113,16 +128,34 @@ confirmClass.TextColor3 = Color3.fromRGB(255, 255, 255)
 confirmClass.Parent = frame
 
 confirmRace.MouseButton1Click:Connect(function()
+	confirmRace.Active = false
+	confirmRace.Text = "..."
 	local ok, res = pcall(function() return SelectRace:InvokeServer(RACES[raceIndex]) end)
+	confirmRace.Active = true
 	if ok and res == true then
 		confirmRace.Text = "Race OK"
+		classLabel.Visible = true
+	else
+		confirmRace.Text = "Confirm Race"
+		warn("Race failed:", res)
 	end
 end)
 
+classLabel.Visible = false
+leftClass.Visible = false
+rightClass.Visible = false
+confirmClass.Visible = false
+
 confirmClass.MouseButton1Click:Connect(function()
+	confirmClass.Active = false
+	confirmClass.Text = "..."
 	local ok, res = pcall(function() return SelectClass:InvokeServer(CLASSES[classIndex]) end)
+	confirmClass.Active = true
 	if ok and res == true then
 		screenGui:Destroy()
+	else
+		confirmClass.Text = "Confirm Class"
+		warn("Class failed:", res)
 	end
 end)
 
