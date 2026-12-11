@@ -1,4 +1,3 @@
-
 {
   "name": "rise-of-the-unknown",
   "tree": {
@@ -23,6 +22,16 @@
           "Anchored": true,
           "Neutral": true
         }
+      },
+      "TestMarker": {
+        "$className": "Part",
+        "$properties": {
+          "Name": "TestMarker",
+          "Size": [20, 20, 20],
+          "Position": [0, 10, 30],
+          "Anchored": true,
+          "Color": [1, 0, 0]
+        }
       }
     },
     "ReplicatedStorage": {
@@ -38,6 +47,7 @@
     "StarterPlayer": {
       "$className": "StarterPlayer",
       "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
         "$path": "src/StarterPlayer/StarterPlayerScripts"
       }
     }
