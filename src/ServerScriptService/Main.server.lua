@@ -321,13 +321,12 @@ UseSkillRemote.OnServerEvent:Connect(function(player: Player, skillName: any, ta
 		if target == nil then
 			targetHumanoid = humanoid
 			targetRoot = hrp
-		elseif typeof(target) == "Instance" and target:IsA("Model") then
-			targetHumanoid = target:FindFirstChildOfClass("Humanoid")
-			targetRoot = target.PrimaryPart
 		elseif typeof(target) == "Instance" and target:IsA("Player") then
 			local tchar = target.Character
 			targetHumanoid = tchar and tchar:FindFirstChildOfClass("Humanoid")
 			targetRoot = tchar and tchar:FindFirstChild("HumanoidRootPart")
+		else
+			return
 		end
 		if not targetHumanoid or not targetRoot then
 			return

@@ -63,7 +63,14 @@ GameConfig.Skills = {
 	Paladin = { "HolyHeal" },
 }
 
-GameConfig.Races = { "Human", "Elf", "Dwarf", "Demon", "Beastman", "Celestial" }
+GameConfig.RaceBonuses = {
+	Human = { Strength = 1, Agility = 1, Intelligence = 1, Vitality = 1, Spirit = 1 },
+	Elf = { Strength = 0, Agility = 2, Intelligence = 1, Vitality = 0, Spirit = 2 },
+	Dwarf = { Strength = 2, Agility = 0, Intelligence = 0, Vitality = 2, Spirit = 1 },
+	Demon = { Strength = 2, Agility = 1, Intelligence = 1, Vitality = 0, Spirit = 2 },
+	Beastman = { Strength = 1, Agility = 2, Intelligence = 0, Vitality = 1, Spirit = 0 },
+	Celestial = { Strength = 0, Agility = 0, Intelligence = 2, Vitality = 1, Spirit = 3 },
+}
 	Human = { Strength = 1, Agility = 1, Intelligence = 1, Vitality = 1, Spirit = 1 },
 	Elf = { Strength = 0, Agility = 2, Intelligence = 1, Vitality = 0, Spirit = 2 },
 	Dwarf = { Strength = 2, Agility = 0, Intelligence = 0, Vitality = 2, Spirit = 1 },
