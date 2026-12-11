@@ -20,7 +20,7 @@ screenGui.ResetOnSpawn = false
 screenGui.Parent = playerGui
 
 local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 260, 0, 80)
+frame.Size = UDim2.new(0.3, 0, 0, 80)
 frame.Position = UDim2.new(0.5, -130, 0, 10)
 frame.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
 frame.Parent = screenGui

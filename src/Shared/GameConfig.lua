@@ -51,6 +51,8 @@ GameConfig.Remotes = {
 	GetPlayerData = "GetPlayerData",
 	Attack = "Attack",
 	UseSkill = "UseSkill",
+	DebugAddXP = "DebugAddXP",
+	DebugResetPlayer = "DebugResetPlayer",
 	CurrencyChanged = "CurrencyChanged",
 	StatsChanged = "StatsChanged",
 }

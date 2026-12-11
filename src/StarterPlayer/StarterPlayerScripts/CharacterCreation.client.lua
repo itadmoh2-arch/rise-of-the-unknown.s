@@ -33,15 +33,17 @@ local classLocked = false
 local gui: ScreenGui? = nil
 
 local function createUI()
-	if gui and gui.Parent then
-		return
-	end
-	if playerGui:FindFirstChild("CharacterCreation") then
-		return
+	if gui and gui.Parent then return end
+	if playerGui:FindFirstChild("CharacterCreation") then return end
+	-- hide other UIs
+	for _, name in ipairs({ "HUD", "StatsUI", "DebugPanel" }) do
+		local g = playerGui:FindFirstChild(name)
+		if g then g.Enabled = false end
 	end
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "CharacterCreation"
-	screenGui.ResetOnSpawn = false
+	screenGui.DisplayOrder = 100
+screenGui.ResetOnSpawn = false
 	screenGui.Parent = playerGui
 	gui = screenGui
 
@@ -180,6 +182,10 @@ local function createUI()
 		local ok, res = pcall(function() return SelectClass:InvokeServer(CLASSES[classIndex]) end)
 		confirmClass.Active = true
 		if ok and res == true then
+		for _, name in ipairs({ "HUD", "StatsUI", "DebugPanel" }) do
+			local g = playerGui:FindFirstChild(name)
+			if g then g.Enabled = true end
+		end
 		playerGui:SetAttribute("OpenCharacterCreation", false)
 		screenGui:Destroy()
 			gui = nil
