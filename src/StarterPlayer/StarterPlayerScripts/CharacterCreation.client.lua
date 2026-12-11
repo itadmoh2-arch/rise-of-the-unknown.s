@@ -127,7 +127,13 @@ confirmClass.BackgroundColor3 = Color3.fromRGB(60, 180, 90)
 confirmClass.TextColor3 = Color3.fromRGB(255, 255, 255)
 confirmClass.Parent = frame
 
-confirmRace.MouseButton1Click:Connect(function()
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Size = UDim2.new(1, -20, 0, 20)
+statusLabel.Position = UDim2.new(0, 10, 1, -25)
+statusLabel.Text = ""
+statusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Parent = frame
 	confirmRace.Active = false
 	confirmRace.Text = "..."
 	local ok, res = pcall(function() return SelectRace:InvokeServer(RACES[raceIndex]) end)
@@ -135,9 +141,12 @@ confirmRace.MouseButton1Click:Connect(function()
 	if ok and res == true then
 		confirmRace.Text = "Race OK"
 		classLabel.Visible = true
+		leftClass.Visible = true
+		rightClass.Visible = true
+		confirmClass.Visible = true
 	else
 		confirmRace.Text = "Confirm Race"
-		warn("Race failed:", res)
+		statusLabel.Text = "Race failed: " .. tostring(res)
 	end
 end)
 
@@ -153,9 +162,11 @@ confirmClass.MouseButton1Click:Connect(function()
 	confirmClass.Active = true
 	if ok and res == true then
 		screenGui:Destroy()
+		local mainMenu = player.PlayerGui:FindFirstChild("MainMenu")
+		if mainMenu then mainMenu:Destroy() end
 	else
 		confirmClass.Text = "Confirm Class"
-		warn("Class failed:", res)
+		statusLabel.Text = "Class failed: " .. tostring(res)
 	end
 end)
 
